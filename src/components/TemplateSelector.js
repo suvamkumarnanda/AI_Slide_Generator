@@ -108,53 +108,74 @@ const templates = [
 ];
 
 const TemplateSelector = ({ selectedTemplate, onSelectTemplate }) => {
+  const handleTemplateClick = (template) => {
+    // Toggle: if already selected, unselect it
+    if (selectedTemplate?.id === template.id) {
+      onSelectTemplate(null);
+    } else {
+      onSelectTemplate(template);
+    }
+  };
+
   return (
     <div className="mb-6 animate-fadeIn">
       <h3 className="text-white text-xl font-semibold mb-4 flex items-center gap-2">
         🎨 Choose Your Presentation Style
+        {selectedTemplate && (
+          <span className="text-sm font-normal text-white/70">
+            (Click again to unselect)
+          </span>
+        )}
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {templates.map((template) => (
-          <div
-            key={template.id}
-            onClick={() => onSelectTemplate(template)}
-            className={`cursor-pointer rounded-xl p-4 transition-all transform hover:scale-105 ${
-              selectedTemplate?.id === template.id
-                ? "ring-4 ring-white/60 bg-white/20 shadow-2xl"
-                : "bg-white/10 hover:bg-white/15"
-            } backdrop-blur-sm border border-white/20`}
-          >
-            {/* Preview Box */}
+        {templates.map((template) => {
+          const isSelected = selectedTemplate?.id === template.id;
+          
+          return (
             <div
-              className="h-20 rounded-lg mb-3 shadow-lg relative overflow-hidden"
-              style={{ background: template.preview }}
+              key={template.id}
+              onClick={() => handleTemplateClick(template)}
+              className={`cursor-pointer rounded-xl p-4 transition-all transform hover:scale-105 ${
+                isSelected
+                  ? "ring-4 ring-white/60 bg-white/20 shadow-2xl"
+                  : "bg-white/10 hover:bg-white/15"
+              } backdrop-blur-sm border border-white/20`}
             >
-              {/* Mini slide preview */}
-              <div className="absolute inset-0 p-2 flex flex-col justify-between">
-                <div className="w-full h-1 rounded" style={{background: template.colors.primary}}></div>
-                <div className="space-y-1">
-                  <div className="w-3/4 h-1 rounded bg-white/40"></div>
-                  <div className="w-1/2 h-1 rounded bg-white/30"></div>
+              {/* Preview Box */}
+              <div
+                className="h-20 rounded-lg mb-3 shadow-lg relative overflow-hidden"
+                style={{ background: template.preview }}
+              >
+                {/* Mini slide preview */}
+                <div className="absolute inset-0 p-2 flex flex-col justify-between">
+                  <div className="w-full h-1 rounded" style={{background: template.colors.primary}}></div>
+                  <div className="space-y-1">
+                    <div className="w-3/4 h-1 rounded bg-white/40"></div>
+                    <div className="w-1/2 h-1 rounded bg-white/30"></div>
+                  </div>
                 </div>
               </div>
+
+              {/* Template Info */}
+              <h4 className="text-white font-semibold text-sm mb-1">
+                {template.name}
+              </h4>
+              <p className="text-white/70 text-xs line-clamp-2">
+                {template.description}
+              </p>
+
+              {/* Selected Badge */}
+              {isSelected && (
+                <div className="mt-2 flex items-center justify-between">
+                  <div className="flex items-center gap-1 text-green-400 text-xs font-semibold">
+                    <span>✓</span> Selected
+                  </div>
+                  <span className="text-white/50 text-xs">Click to unselect</span>
+                </div>
+              )}
             </div>
-
-            {/* Template Info */}
-            <h4 className="text-white font-semibold text-sm mb-1">
-              {template.name}
-            </h4>
-            <p className="text-white/70 text-xs line-clamp-2">
-              {template.description}
-            </p>
-
-            {/* Selected Badge */}
-            {selectedTemplate?.id === template.id && (
-              <div className="mt-2 flex items-center gap-1 text-green-400 text-xs font-semibold">
-                <span>✓</span> Selected
-              </div>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

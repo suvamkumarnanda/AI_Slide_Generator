@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { getSlideContent } from "../api/geminiApi.js";
 import { generatePPT } from "../utils/pptHandler.js";
-import TemplateSelector, { templates } from "./TemplateSelector.js";
+import TemplateSelector from "./TemplateSelector.js";
 
 const ChatUI = () => {
   const [messages, setMessages] = useState([]);
@@ -9,7 +9,7 @@ const ChatUI = () => {
   const [loading, setLoading] = useState(false);
   const [presentationSlides, setPresentationSlides] = useState([]);
   const [lastSlides, setLastSlides] = useState(null);
-  const [selectedTemplate, setSelectedTemplate] = useState(templates[0]); // Default to first template
+  const [selectedTemplate, setSelectedTemplate] = useState(null); // No default template
   const [showTemplates, setShowTemplates] = useState(true);
   const messagesEndRef = useRef(null);
 
@@ -86,8 +86,12 @@ const ChatUI = () => {
       setPresentationSlides(aiResponse.slides || []);
       setLastSlides(aiResponse.slides || []);
 
+      const templateInfo = selectedTemplate 
+        ? `with ${selectedTemplate.name} template` 
+        : "with default style";
+        
       const aiMessage = {
-        text: `✅ Generated ${aiResponse.slides.length} slides successfully with ${selectedTemplate.name} template!`,
+        text: `✅ Generated ${aiResponse.slides.length} slides successfully ${templateInfo}!`,
         sender: "ai",
         slides: aiResponse.slides,
         timestamp: Date.now()
@@ -166,7 +170,11 @@ const ChatUI = () => {
             <div className="text-center text-white/70 mt-20 animate-pulse">
               <div className="text-6xl mb-4">💡</div>
               <p className="text-xl font-semibold mb-2">Welcome! Let's create something amazing.</p>
-              <p className="text-sm mb-4">Select a template above, then describe your presentation</p>
+              <p className="text-sm mb-4">
+                {selectedTemplate 
+                  ? `✅ ${selectedTemplate.name} template selected. Now describe your presentation!`
+                  : "💡 Select a template above (optional) or use default style"}
+              </p>
               <div className="text-xs text-white/50 mt-4">
                 {process.env.REACT_APP_GEMINI_API_KEY ? "✅ Gemini AI Connected" : "⚠️ Using Mock Data (Add API Key)"}
               </div>
@@ -225,7 +233,9 @@ const ChatUI = () => {
           <div className="animate-fadeIn">
             <div className="flex justify-between items-center mb-4">
               <span className="text-white/80 text-sm">
-                Using: <span className="font-semibold">{selectedTemplate.name}</span> template
+                Style: <span className="font-semibold">
+                  {selectedTemplate ? selectedTemplate.name : "Default (Simple)"}
+                </span>
               </span>
               <button
                 className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all transform hover:scale-105 shadow-lg flex items-center gap-2"
@@ -249,7 +259,9 @@ const ChatUI = () => {
                     <div className="flex items-start gap-3">
                       <span 
                         className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm"
-                        style={{ background: selectedTemplate.colors.primary }}
+                        style={{ 
+                          background: selectedTemplate ? selectedTemplate.colors.primary : "#1F4788" 
+                        }}
                       >
                         {idx + 1}
                       </span>
